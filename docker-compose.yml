@@ -1,0 +1,41 @@
+services:
+
+  h2-rm564063:
+    image: oscarfonts/h2
+    container_name: h2-rm564063
+    restart: always
+    environment:
+      H2_OPTIONS: -ifNotExists
+    ports:
+      - "81:81"
+      - "1521:1521"
+    volumes:
+      - h2-volume-rm564063:/opt/h2-data
+    networks:
+      - agrovista-network-rm564063
+
+  api-rm564063:
+    image: iagoliziero/api-agrovista-rm564063:v1.0
+    container_name: api-rm564063
+    restart: always
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:h2:tcp://h2-rm564063:1521/agrovista
+      SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.h2.Driver
+      SPRING_DATASOURCE_USERNAME: sa
+      SPRING_DATASOURCE_PASSWORD: ""
+      SPRING_JPA_DATABASE_PLATFORM: org.hibernate.dialect.H2Dialect
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_H2_CONSOLE_ENABLED: "true"
+      SPRING_H2_CONSOLE_SETTINGS_WEB_ALLOW_OTHERS: "true"
+    ports:
+      - "8080:8080"
+    depends_on:
+      - h2-rm564063
+    networks:
+      - agrovista-network-rm564063
+
+networks:
+  agrovista-network-rm564063:
+
+volumes:
+  h2-volume-rm564063:
